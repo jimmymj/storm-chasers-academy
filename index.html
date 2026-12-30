@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Storm Chasers Academy — Offline-capable PWA for North Carolina Science Olympiad Division A: Storm Chasers (Grades 3–5, NC Essential Standards ESS.5.1).">
+  <meta name="theme-color" content="#0b1a36">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Storm Chasers">
+  <title>Storm Chasers Academy — NCSO Division A</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- App Update Available Banner -->
+  <div id="updateBanner" class="update-banner hidden" role="status" aria-live="polite">
+    <span>⚡ New storm data available — Tap to refresh!</span>
+    <button id="refreshAppBtn" class="btn btn-gold btn-sm" type="button">Refresh Now</button>
+    <button id="dismissUpdateBtn" class="btn-icon" type="button" aria-label="Dismiss update banner">✕</button>
+  </div>
+
+  <!-- Top Command Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <img src="./icons/icon.svg" alt="Storm Chasers Academy Logo" class="brand-logo" width="42" height="42">
+        <div>
+          <h1 class="brand-title">Storm Chasers Academy</h1>
+          <p class="brand-subtitle">NC Science Olympiad Div. A • ESS.5.1</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <span id="offlineStatusPill" class="status-pill status-ready" title="Service worker offline status">
+          <span class="status-dot"></span>
+          <span id="offlineStatusText">Checking Offline...</span>
+        </span>
+
+        <button id="installAppBtn" class="btn btn-gold btn-sm hidden" type="button">
+          📲 Install App
+        </button>
+        <button id="iosInstallTipBtn" class="btn btn-outline btn-sm hidden" type="button">
+          🍎 Add to Home
+        </button>
+
+        <button id="scratchpadToggleBtn" class="btn btn-outline btn-sm" type="button" title="Toggle interactive whiteboard scratchpad">
+          ✏️ Scratchpad
+        </button>
+        <button id="soundToggleBtn" class="btn-icon" type="button" aria-label="Toggle sound effects" title="Toggle sound effects">
+          🔊
+        </button>
+        <button id="fontToggleBtn" class="btn-icon" type="button" aria-label="Toggle dyslexia-friendly font" title="Toggle friendly reading font">
+          Aa
+        </button>
+        <button id="themeToggleBtn" class="btn-icon" type="button" aria-label="Switch Light or Dark theme" title="Switch Light / Dark Mode">
+          ☀️
+        </button>
+      </div>
+    </div>
+
+    <!-- Tournament No-Notes Lock Notice (visible only during active strict Tournament mode) -->
+    <div id="tournamentLockBanner" class="tournament-lock-banner hidden" role="alert">
+      <span>🔒 <strong>TOURNAMENT NO-NOTES MODE ACTIVE:</strong> Study cards &amp; games are locked just like real NCSO competition (Writing instruments only!).</span>
+      <button id="exitTournamentQuickBtn" class="btn btn-sm btn-outline" type="button">End Tournament</button>
+    </div>
+
+    <!-- Primary Navigation Bar -->
+    <nav class="main-nav" aria-label="Primary Modules">
+      <button class="nav-tab active" data-view="home" type="button">🏠 HQ</button>
+      <button class="nav-tab" data-view="storm-lab" type="button">🌩️ Storm Lab (20)</button>
+      <button class="nav-tab" data-view="simulator" type="button">⏱️ 50-Min Stations</button>
+      <button class="nav-tab" data-view="watch-warning" type="button">🌮 Watch vs. Warning</button>
+      <button class="nav-tab" data-view="damage-detective" type="button">🔍 Damage Detective</button>
+      <button class="nav-tab" data-view="card-sort" type="button">🃏 Card Sort</button>
+      <button class="nav-tab" data-view="fun-facts" type="button">⚡ Facts &amp; Myths</button>
+      <button class="nav-tab" data-view="badges" type="button">🏅 Badges</button>
+    </nav>
+  </header>
+
+  <!-- Main Workspace -->
+  <main id="appMain" class="app-main" tabindex="-1">
+    <!-- Dynamic module content rendered by app.js -->
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p>
+      <strong>Storm Chasers Academy</strong> • Verified strictly against
+      <span>NOAA/NWS</span>, <span>NOAA/NHC</span>, <span>Ready.gov/FEMA</span>, <span>UCAR SciEd</span> &amp; <span>NCSO Rules</span>.
+      Zero trackers • 100% Offline Ready.
+    </p>
+  </footer>
+
+  <!-- Interactive Scratchpad Whiteboard Overlay -->
+  <div id="scratchpadOverlay" class="scratchpad-overlay hidden" aria-hidden="true">
+    <div class="scratchpad-toolbar">
+      <span class="scratchpad-title">✏️ Storm Scratchpad (Draw notes, fronts &amp; wind arrows!)</span>
+      <div class="scratchpad-tools">
+        <button class="btn btn-sm tool-btn active" data-tool="pen" type="button">Pen</button>
+        <button class="btn btn-sm tool-btn" data-tool="highlighter" type="button">Highlight</button>
+        <button class="btn btn-sm tool-btn" data-tool="eraser" type="button">Eraser</button>
+        <input id="scratchpadColor" type="color" value="#38bdf8" aria-label="Pen color">
+        <button id="scratchpadClearBtn" class="btn btn-sm btn-outline" type="button">Clear</button>
+        <button id="scratchpadCloseBtn" class="btn btn-sm btn-danger" type="button">Done ✕</button>
+      </div>
+    </div>
+    <canvas id="scratchpadCanvas"></canvas>
+  </div>
+
+  <!-- Custom Floating Toast Notification (Zero Native Alerts) -->
+  <div id="customToast" class="custom-toast" role="status" aria-live="polite" aria-atomic="true">
+    <span id="toastIcon" class="toast-icon">💡</span>
+    <div class="toast-body">
+      <strong id="toastTitle">Notice</strong>
+      <p id="toastMessage"></p>
+    </div>
+    <button id="toastCloseBtn" class="btn-icon" type="button" aria-label="Close notification">✕</button>
+  </div>
+
+  <!-- Custom In-App Confirmation / Info Modal (Zero Native confirm/alert) -->
+  <div id="customModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle">Confirm Action</h2>
+        <button id="modalCloseBtn" class="btn-icon" type="button" aria-label="Close modal">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalActions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
