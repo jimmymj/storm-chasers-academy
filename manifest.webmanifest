@@ -1,0 +1,38 @@
+{
+  "name": "Storm Chasers Academy — NCSO Division A",
+  "short_name": "Storm Chasers",
+  "description": "Offline-capable North Carolina Science Olympiad Division A (ESS.5.1) Storm Chasers interactive study lab, 50-minute 10-station simulator, and weather games.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#091122",
+  "theme_color": "#0b1a36",
+  "categories": ["education", "science", "kids"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
